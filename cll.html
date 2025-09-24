@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Climeishon</title>
+  <link rel="icon" type="image/png" href="img/tropical.png">
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .app {
+      background: #ffffffdd;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      width: 300px;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #333;
+    }
+
+    input {
+      width: 80%;
+      padding: 10px;
+      border: 2px solid #4facfe;
+      border-radius: 8px;
+      outline: none;
+      margin-bottom: 15px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    button {
+      background: #4facfe;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #0099ff;
+    }
+
+    #container {
+      margin-top: 20px;
+      padding: 15px;
+      background: #f3faff;
+      border-radius: 10px;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1);
+      font-size: 16px;
+    }
+
+    #container p {
+      margin: 5px 0;
+    }
+
+    /* ==== Animaciones de iconos ==== */
+    .icono-extra {
+      font-size: 40px;
+      margin-top: 10px;
+      display: inline-block;
+    }
+
+    /* Sol girando */
+    .sun {
+      animation: spin 6s linear infinite;
+    }
+
+    /* Nube flotando */
+    .cloud {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Lluvia cayendo */
+    .rain {
+      animation: drop 0.8s linear infinite;
+    }
+
+    /* Relámpagos parpadeando */
+    .storm {
+      animation: flash 1s linear infinite;
+    }
+
+    /* Luna brillando */
+    .moon {
+      animation: glow 3s ease-in-out infinite;
+    }
+
+    /* Animaciones */
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drop {
+      0% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flash {
+      0%,
+      50%,
+      100% {
+        opacity: 1;
+      }
+
+      25%,
+      75% {
+        opacity: 0;
+      }
+    }
+
+    @keyframes glow {
+      0% {
+        text-shadow: 0 0 5px #fff, 0 0 10px #fff;
+        opacity: 0.8;
+      }
+      50% {
+        text-shadow: 0 0 15px #fff, 0 0 25px #87ceeb;
+        opacity: 1;
+      }
+      100% {
+        text-shadow: 0 0 5px #fff, 0 0 10px #fff;
+        opacity: 0.8;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <h1>🌤️ Climeishon</h1>
+
+    <input class="inputCity" placeholder="Escribe una ciudad">
+    <br>
+    <button id="btn">Buscar</button>
+
+    <div id="container"></div>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+  <script>
+    $(document).ready(function () {
+      $('#btn').click(function () {
+        var city = $('.inputCity').val();
+        const apiKey = 'eabab65e54b94dd09c0223613251109';
+        const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&lang=es`;
+
+        $.getJSON(url, function (data) {
+          var condicion = data.current.condition.text.toLowerCase();
+          var isDay = data.current.is_day; // 1 = día, 0 = noche
+          var extraIcon = "";
+
+          if (condicion.includes("tormenta")) {
+            extraIcon = `<div class="icono-extra storm">⛈️</div>`;
+          } else if (condicion.includes("nublado")) {
+            extraIcon = `<div class="icono-extra cloud">☁️</div>`;
+          } else if (condicion.includes("lluvia")) {
+            extraIcon = `<div class="icono-extra rain">🌧️</div>`;
+          } else if (isDay === 1) {
+            extraIcon = `<div class="icono-extra sun">☀️</div>`;
+          } else {
+            extraIcon = `<div class="icono-extra moon">🌙</div>`;
+          }
+
+          var htmlClima = `<p><b>${data.location.name}, ${data.location.country}</b></p>`;
+          htmlClima += `<p>🌡️ Temperatura: ${data.current.temp_c}°C</p>`;
+          htmlClima += `<p>☁️ Estado: ${data.current.condition.text}</p>`;
+          htmlClima += `<img src="${data.current.condition.icon}" alt="icono clima"><br>`;
+          htmlClima += extraIcon;
+
+          $("#container").html(htmlClima);
+        });
+      });
+    });
+  </script>
+
+</body>
+
+</html>
+

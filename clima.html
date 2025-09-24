@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Climeishon</title>
+    <link rel="icon" type="image/png" href="img/tropical.png">
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app {
+            background: #129ededd;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0px 8px 25px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            width: 300px;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        input {
+            width: 80%;
+            padding: 10px;
+            border: 2px solid #4facfe;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        button {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #0099ff;
+        }
+
+        #container {
+            margin-top: 20px;
+            padding: 15px;
+            background: #4facfe;
+            border-radius: 10px;
+            box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1);
+            font-size: 16px;
+        }
+
+        #container p {
+            margin: 5px 0;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="app">
+        <h1>🌤️ Climeishon 🌤️ </h1>
+
+        <input class="inputCity" placeholder="Escribe una ciudad">
+        <br>
+        <button id="btn">Buscar</button>
+
+        <div id="container"></div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const apiKey = 'eabab65e54b94dd09c0223613251109';
+            let historial = JSON.parse(localStorage.getItem("climaHistorial")) || [];
+
+            // Función para mostrar el clima en pantalla
+            function mostrarClima(data) {
+                var htmlClima = `<p><b>${data.location.name}, ${data.location.country}</b></p>`;
+                htmlClima += `<p>Temperatura: ${data.current.temp_c}°C 🌡️</p>`;
+                htmlClima += `<p>Estado: ${data.current.condition.text} ☁️</p>`;
+                htmlClima += `<img src="${data.current.condition.icon}" alt="icono clima">`;
+                $("#container").prepend(htmlClima); // aparece arriba
+            }
+
+            // Mostrar historial al cargar la página
+            historial.forEach(data => mostrarClima(data));
+
+            // Al hacer click en buscar
+            $('#btn').click(function () {
+                var city = $('.inputCity').val();
+                const url = `https://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${city}&lang=es`;
+
+                $.getJSON(url, function (data) {
+                    mostrarClima(data);
+
+                    // Guardar en historial y localStorage
+                    historial.unshift(data); // agregar al inicio
+                    // Limitar historial a últimas 5 ciudades
+                    if (historial.length > 5) historial.pop();
+                    localStorage.setItem("climaHistorial", JSON.stringify(historial));
+                });
+            });
+        });
+    </script>
+
+</body>
+
+</html>
+
